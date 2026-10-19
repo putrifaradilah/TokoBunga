@@ -8,7 +8,7 @@ package com.mycompany.tokobunga;
  *
  * @author Lenovo
  */
-public class Produk {
+public abstract class Produk {
     private String nama;
     private int harga;
 
@@ -33,5 +33,6 @@ public class Produk {
         System.out.println("Nama produk: " + nama);
         System.out.println("Harga: Rp" + harga);
     }
+    public abstract void prosesPesanan();
 }
 

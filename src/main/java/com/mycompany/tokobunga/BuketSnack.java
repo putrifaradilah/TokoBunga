@@ -8,7 +8,7 @@ package com.mycompany.tokobunga;
  *
  * @author Lenovo
  */
-public class BuketSnack extends Produk {
+public class BuketSnack extends Produk implements DapatDikirim {
     private int jumlahSnack;
     private String ukuran;
 
@@ -31,5 +31,15 @@ public class BuketSnack extends Produk {
         System.out.println("Ukuran: " + ukuran);
         System.out.println("Jumlah snack: " + jumlahSnack);
         System.out.println("Total harga: Rp" + hitungHarga());
+    }
+    
+    @Override
+    public void prosesPesanan() {
+        System.out.println("Pesanan buket snack sedang disusun dan dibungkus.");
+    }
+
+    @Override
+    public void prosesPengiriman() {
+        System.out.println("Buket snack dapat dikirim ke alamat pelanggan.");
     }
 }

@@ -8,7 +8,7 @@ package com.mycompany.tokobunga;
  *
  * @author Lenovo
  */
-public class BungaPapan extends Produk {
+public class BungaPapan extends Produk implements DapatDikirim, DapatCustom {
     private String ukuranPapan;
     private String ucapan;
 
@@ -40,6 +40,21 @@ public class BungaPapan extends Produk {
         System.out.println("Ukuran papan : " + ukuranPapan);
         System.out.println("Ucapan       : " + ucapan);
         System.out.printf("Total harga  : Rp%,d%n", hitungHarga());
+    }
+    
+    @Override
+public void prosesPesanan() {
+    System.out.println("Pesanan bunga papan sedang dipersiapkan.");
+}
+
+    @Override
+    public void prosesPengiriman() {
+    System.out.println("Bunga papan dapat dikirim ke lokasi tujuan.");
+    }
+
+    @Override
+    public void prosesCustom() {
+    System.out.println("Bunga papan dapat dikustom berdasarkan ukuran dan ucapan.");
     }
 }
 

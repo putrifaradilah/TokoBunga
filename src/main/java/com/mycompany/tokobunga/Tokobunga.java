@@ -11,6 +11,12 @@ import java.util.Scanner;
 public class Tokobunga {
     static Produk[] data = new Produk[100];
     static int jumlah = 0;
+    
+    public static void isiDataAwal() {
+        data[jumlah++] = new BuketBunga("Buket Mawar", 50000, "Mawar Merah", 10);
+        data[jumlah++] = new BuketSnack("Buket Cokelat", 40000, 8, "Besar");
+        data[jumlah++] = new BungaPapan("Happy Wedding", 150000, "Sedang", "Selamat Menempuh Hidup Baru");
+    }
 
     public static void cariProduk(String nama) {
         boolean ditemukan = false;
@@ -44,8 +50,27 @@ public class Tokobunga {
     }
     
     public static void simulasiProses(Produk produk) {
-        System.out.println("\n=== SIMULASI PROSES ===");
+        System.out.println("\n=== PROSES PESANAN ===");
         produk.tampilkanInfo();
+        
+        System.out.println("\nProses pesanan:");
+        produk.prosesPesanan();
+
+        System.out.println("\nPengecekan layanan:");
+        
+        if (produk instanceof DapatDikirim) {
+            DapatDikirim kirim = (DapatDikirim) produk;
+            kirim.prosesPengiriman();
+        } else {
+            System.out.println("Produk ini tidak memiliki layanan pengiriman.");
+        }
+
+        if (produk instanceof DapatCustom) {
+            DapatCustom custom = (DapatCustom) produk;
+            custom.prosesCustom();
+        } else {
+            System.out.println("Produk ini tidak memiliki layanan custom.");
+        }
     }
 
     public static void main(String[] args) {

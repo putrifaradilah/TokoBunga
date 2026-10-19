@@ -8,7 +8,7 @@ package com.mycompany.tokobunga;
  *
  * @author Lenovo
  */
-public class BuketBunga extends Produk {
+public class BuketBunga extends Produk implements DapatDikirim, DapatCustom {
     private String jenisBunga;
     private int jumlahBunga;
 
@@ -30,5 +30,19 @@ public class BuketBunga extends Produk {
         System.out.println("Jenis bunga: " + jenisBunga);
         System.out.println("Jumlah bunga: " + jumlahBunga);
         System.out.println("Total harga: Rp" + hitungHarga());
+    }
+    @Override
+    public void prosesPesanan() {
+        System.out.println("Pesanan buket bunga sedang dirangkai dan disiapkan.");
+    }
+
+    @Override
+    public void prosesPengiriman() {
+        System.out.println("Buket bunga dapat dikirim ke alamat pelanggan.");
+    }
+
+    @Override
+    public void prosesCustom() {
+        System.out.println("Buket bunga dapat dikustom sesuai jenis dan jumlah bunga yang diinginkan.");
     }
 }
