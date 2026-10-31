@@ -17,21 +17,14 @@ public abstract class Produk {
         this.harga = harga;
     }
 
-    public String getNama() {
-        return nama;
-    }
+    public String getNama() { return nama; }
+    public int getHarga() { return harga; }
 
-    public int getHarga() {
-        return harga;
-    }
-
-    public int hitungHarga() {
-        return harga;
-    }
+    public int hitungHarga() { return harga; }
 
     public void tampilkanInfo() {
         System.out.println("Nama produk: " + nama);
-        System.out.println("Harga: Rp" + harga);
+        System.out.println("Harga dasar: Rp" + harga);
     }
     public abstract void prosesPesanan();
 }

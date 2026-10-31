@@ -30,7 +30,7 @@ public class BuketSnack extends Produk implements DapatDikirim {
         System.out.println("Nama produk: " + getNama());
         System.out.println("Ukuran: " + ukuran);
         System.out.println("Jumlah snack: " + jumlahSnack);
-        System.out.println("Total harga: Rp" + hitungHarga());
+        System.out.printf("Total harga  : Rp%,d%n", hitungHarga());
     }
     
     @Override

@@ -29,7 +29,7 @@ public class BuketBunga extends Produk implements DapatDikirim, DapatCustom {
         System.out.println("Nama produk: " + getNama());
         System.out.println("Jenis bunga: " + jenisBunga);
         System.out.println("Jumlah bunga: " + jumlahBunga);
-        System.out.println("Total harga: Rp" + hitungHarga());
+        System.out.printf("Total harga  : Rp%,d%n", hitungHarga());
     }
     @Override
     public void prosesPesanan() {
