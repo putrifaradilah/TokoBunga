@@ -5,29 +5,33 @@
 package com.mycompany.tokobunga;
 import java.util.Scanner;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.InputMismatchException;
+import java.util.HashMap;
 import java.util.Map;
 /**
  *
  * @author Lenovo
  */
 public class Tokobunga {
-    private static final ArrayList<Produk> dataProduk = new ArrayList<>();
-
-    private static final HashMap<String, DataPelanggan> dataPelanggan = new HashMap<>();
+    private static final Toko tokoBunga = new Toko("Toko Bunga Melati");
+    private static final TransaksiPenjualan transaksi = new TransaksiPenjualan(); // Association
     private static final Scanner input = new Scanner(System.in);
 
     public static void isiDataAwal() {
-        dataProduk.add(new BuketBunga("Buket Mawar", 50000, "Mawar Merah", 10));
-        dataProduk.add(new BuketSnack("Buket Cokelat", 40000, 8, "Besar"));
-        dataProduk.add(new BungaPapan("Happy Wedding", 150000, "Sedang", "Selamat Menempuh Hidup Baru"));
-
-        dataPelanggan.put("PLG001", new DataPelanggan("Alya", "081234567801"));
-        dataPelanggan.put("PLG002", new DataPelanggan("Nadia", "081234567802"));
-        dataPelanggan.put("PLG003", new DataPelanggan("Rizky", "081234567803"));
+        tokoBunga.tambahProduk(new BuketBunga("Buket Mawar", 50000, "Mawar Merah", 10));
+        tokoBunga.tambahProduk(new BuketSnack("Buket Cokelat", 40000, 8, "Besar"));
+        tokoBunga.tambahProduk(new BungaPapan("Happy Wedding", 150000, "Sedang", "Selamat Menempuh Hidup Baru"));
+        tokoBunga.tambahProduk(new BuketBunga("Buket Tulip", 70000, "Tulip Kuning", 6));
+        
+        try {
+            tokoBunga.tambahPelanggan("PLG001", new DataPelanggan("Alya", "081234567801"));
+            tokoBunga.tambahPelanggan("PLG002", new DataPelanggan("Nadia", "081234567802"));
+            tokoBunga.tambahPelanggan("PLG003", new DataPelanggan("Rizky", "081234567803"));
+         } catch (DataTokoException e) {
+            System.out.println("[CUSTOM EXCEPTION] " + e.getMessage());
+        }
     }
-
+  
     public static void validasiTeks(String teks, String namaField) throws DataTokoException {
         if (teks == null || teks.trim().isEmpty()) {
             throw new DataTokoException(namaField + " tidak boleh kosong.");
@@ -68,7 +72,7 @@ public class Tokobunga {
                 if (jumlahBunga <= 0) {
                     throw new DataTokoException("Jumlah bunga harus lebih dari 0.");
                 }
-                dataProduk.add(new BuketBunga(nama, harga, bunga, jumlahBunga));
+                tokoBunga.tambahProduk(new BuketBunga(nama, harga, bunga, jumlahBunga));
                 break;
 
             case 2:
@@ -82,7 +86,7 @@ public class Tokobunga {
                 if (!ukuranSnack.equalsIgnoreCase("Kecil") && !ukuranSnack.equalsIgnoreCase("Besar")) {
                     throw new DataTokoException("Ukuran harus Kecil atau Besar.");
                 }
-                dataProduk.add(new BuketSnack(nama, harga, jumlahSnack, ukuranSnack));
+                tokoBunga.tambahProduk(new BuketSnack(nama, harga, jumlahSnack, ukuranSnack));
                 break;
 
             case 3:
@@ -92,7 +96,7 @@ public class Tokobunga {
                 System.out.print("Ucapan: ");
                 String ucapan = input.nextLine();
                 validasiTeks(ucapan, "Ucapan");
-                dataProduk.add(new BungaPapan(nama, harga, ukuranPapan, ucapan));
+                tokoBunga.tambahProduk(new BungaPapan(nama, harga, ukuranPapan, ucapan));
                 break;
 
             default:
@@ -101,54 +105,30 @@ public class Tokobunga {
         System.out.println("Produk berhasil ditambahkan.");
     }
 
-    public static void tampilkanProduk() {
-        System.out.println("\n=== DATA PRODUK ===");
-        if (dataProduk.isEmpty()) {
-            System.out.println("Belum ada produk.");
-            return;
-        }
-        for (int i = 0; i < dataProduk.size(); i++) {
-            System.out.println("\nData ke-" + (i + 1));
-            dataProduk.get(i).tampilkanInfo();
-        }
-        System.out.println("\nTotal produk: " + dataProduk.size());
-    }
-
-    public static Produk cariProduk(String nama) throws DataTokoException {
-        validasiTeks(nama, "Nama produk");
-        for (Produk produk : dataProduk) {
-            if (produk.getNama().equalsIgnoreCase(nama.trim())) return produk;
-        }
-        throw new DataTokoException("Produk dengan nama '" + nama + "' tidak ditemukan.");
-    }
-
     public static void cariProdukMenu() throws DataTokoException {
         System.out.println("\n=== CARI PRODUK ===");
         System.out.print("Masukkan nama produk: ");
-        Produk produk = cariProduk(input.nextLine());
+        String nama = input.nextLine();
+        validasiTeks(nama, "Nama produk");
+        Produk produk = tokoBunga.cariProduk(nama);
         produk.tampilkanInfo();
     }
 
     public static void cariBerdasarkanHarga() throws DataTokoException {
         int hargaMaks = bacaAngka("Masukkan harga maksimal: ");
         if (hargaMaks <= 0) throw new DataTokoException("Harga maksimal harus lebih dari 0.");
-        boolean ditemukan = false;
-        for (Produk produk : dataProduk) {
-            if (produk.hitungHarga() <= hargaMaks) {
-                produk.tampilkanInfo();
-                System.out.println();
-                ditemukan = true;
-            }
+        ArrayList<Produk> hasil = (ArrayList<Produk>) tokoBunga.cariProdukBerdasarkanHarga(hargaMaks);
+        for (Produk produk : hasil) {
+            produk.tampilkanInfo();
+            System.out.println();
         }
-        if (!ditemukan) throw new DataTokoException("Tidak ada produk sesuai batas harga tersebut.");
     }
 
     public static void simulasiProses() throws DataTokoException {
-        if (dataProduk.isEmpty()) throw new DataTokoException("Belum ada produk untuk disimulasikan.");
-        tampilkanDaftarSingkat();
+        if (tokoBunga.getJumlahProduk() == 0) throw new DataTokoException("Belum ada produk untuk disimulasikan.");
+        tokoBunga.lihatDaftarSingkatProduk();
         int nomor = bacaAngka("Pilih nomor produk: ");
-        if (nomor < 1 || nomor > dataProduk.size()) throw new DataTokoException("Nomor produk tidak tersedia.");
-        Produk produk = dataProduk.get(nomor - 1);
+        Produk produk = tokoBunga.getProduk(nomor);
 
         System.out.println("\n=== PROSES PESANAN ===");
         produk.tampilkanInfo();
@@ -162,18 +142,11 @@ public class Tokobunga {
         else System.out.println("Produk ini tidak memiliki layanan custom.");
     }
 
-    private static void tampilkanDaftarSingkat() {
-        System.out.println("\n=== DAFTAR PRODUK ===");
-        for (int i = 0; i < dataProduk.size(); i++)
-            System.out.println((i + 1) + ". " + dataProduk.get(i).getNama());
-    }
-
     public static void tambahPelanggan() throws DataTokoException {
         System.out.println("\n=== TAMBAH PELANGGAN ===");
         System.out.print("ID pelanggan: ");
         String id = input.nextLine().trim();
         validasiTeks(id, "ID pelanggan");
-        if (dataPelanggan.containsKey(id)) throw new DataTokoException("ID pelanggan sudah digunakan.");
 
         System.out.print("Nama pelanggan: ");
         String nama = input.nextLine();
@@ -182,7 +155,7 @@ public class Tokobunga {
         String telepon = input.nextLine();
         validasiTeks(telepon, "Nomor telepon");
 
-        dataPelanggan.put(id, new DataPelanggan(nama, telepon));
+        tokoBunga.tambahPelanggan(id, new DataPelanggan(nama, telepon));
         System.out.println("Data pelanggan berhasil ditambahkan.");
     }
 
@@ -190,31 +163,33 @@ public class Tokobunga {
         System.out.print("Masukkan ID pelanggan: ");
         String id = input.nextLine().trim();
         validasiTeks(id, "ID pelanggan");
-        if (dataPelanggan.containsKey(id)) {
-            System.out.println("\nData pelanggan ditemukan:");
-            System.out.println("ID pelanggan : " + id);
-            dataPelanggan.get(id).tampilkanInfo();
-        } else {
-            throw new DataTokoException("Pelanggan dengan ID " + id + " tidak ditemukan.");
-        }
+        DataPelanggan pelanggan = tokoBunga.cariPelanggan(id);
+        System.out.println("\nData pelanggan ditemukan:");
+        System.out.println("ID pelanggan : " + id);
+        pelanggan.tampilkanInfo();
     }
+    
+    public static void prosesTransaksi() throws DataTokoException {
+        if (tokoBunga.getJumlahProduk() == 0) throw new DataTokoException("Belum ada produk untuk ditransaksikan.");
+        if (tokoBunga.getJumlahPelanggan() == 0) throw new DataTokoException("Belum ada pelanggan untuk ditransaksikan.");
 
-    public static void tampilkanPelanggan() {
-        System.out.println("\n=== DATA PELANGGAN ===");
-        if (dataPelanggan.isEmpty()) {
-            System.out.println("Belum ada data pelanggan.");
-            return;
-        }
-        for (Map.Entry<String, DataPelanggan> data : dataPelanggan.entrySet()) {
-            System.out.println("\nID pelanggan : " + data.getKey());
-            data.getValue().tampilkanInfo();
-        }
-        System.out.println("\nTotal pelanggan: " + dataPelanggan.size());
+        tokoBunga.lihatSemuaPelanggan();
+        System.out.print("\nMasukkan ID pelanggan: ");
+        String id = input.nextLine().trim();
+        validasiTeks(id, "ID pelanggan");
+        DataPelanggan pelanggan = tokoBunga.cariPelanggan(id);
+
+        tokoBunga.lihatDaftarSingkatProduk();
+        int nomor = bacaAngka("Pilih nomor produk: ");
+        Produk produk = tokoBunga.getProduk(nomor);
+
+        int jumlah = bacaAngka("Jumlah pesanan: ");
+        transaksi.prosesPesan(pelanggan, produk, jumlah);
     }
 
     private static void tampilkanMenu() {
         System.out.println("\n========================================");
-        System.out.println("       SISTEM PENGELOLAAN TOKO BUNGA");
+        System.out.println("   SISTEM PENGELOLAAN " + tokoBunga.getNamaToko().toUpperCase());
         System.out.println("========================================");
         System.out.println("1. Tambah Produk");
         System.out.println("2. Tampilkan Produk");
@@ -225,12 +200,15 @@ public class Tokobunga {
         System.out.println("7. Tambah Data Pelanggan (HashMap)");
         System.out.println("8. Cari Data Pelanggan (HashMap)");
         System.out.println("9. Tampilkan Semua Pelanggan (HashMap)");
-        System.out.println("10. Keluar");
+        System.out.println("10.Info Komponen Toko (Composition)");
+        System.out.println("11. Proses Transaksi Penjualan (Association)");
+        System.out.println("12. Keluar");
         System.out.println("========================================");
     }
 
     public static void main(String[] args) {
         isiDataAwal();
+        tokoBunga.tampilkanInfoKomponen();
         int pilih = 0;
         do {
             try {
@@ -241,7 +219,7 @@ public class Tokobunga {
                         tambahProduk();
                         break;
                     case 2:
-                        tampilkanProduk();
+                        tokoBunga.lihatSemuaProduk();
                         break;
                     case 3:
                         cariProdukMenu();
@@ -250,7 +228,7 @@ public class Tokobunga {
                         cariBerdasarkanHarga();
                         break;
                     case 5:
-                        System.out.println("Total produk: " + dataProduk.size());
+                        System.out.println("Total produk: " + tokoBunga.getJumlahProduk());
                         break;
                     case 6:
                         simulasiProses();
@@ -262,9 +240,15 @@ public class Tokobunga {
                         cariPelanggan();
                         break;
                     case 9:
-                        tampilkanPelanggan();
+                        tokoBunga.lihatSemuaPelanggan();
                         break;
                     case 10:
+                        tokoBunga.tampilkanInfoKomponen();
+                        break;
+                    case 11:
+                        prosesTransaksi();
+                        break;
+                    case 12:
                         System.out.println("Terima kasih telah menggunakan Sistem Pengelolaan Toko Bunga.");
                         break;
                     default:
@@ -278,7 +262,7 @@ public class Tokobunga {
             } finally {
                 System.out.println("[FINALLY] Proses menu telah selesai dijalankan.");
             }
-        } while (pilih != 10);
+        } while (pilih != 12);
         input.close();
     }
 }
