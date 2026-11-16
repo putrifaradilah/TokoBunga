@@ -4,11 +4,15 @@
  */
 package com.mycompany.tokobunga;
 
+import java.io.Serializable;
+
 /**
  *
  * @author Lenovo
  */
-public abstract class Produk {
+public abstract class Produk implements Serializable {
+    private static final long serialVersionUID = 1L;
+    
     private String nama;
     private int harga;
 

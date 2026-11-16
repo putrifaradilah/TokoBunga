@@ -14,7 +14,7 @@ import java.util.Map;
  */
 public class Tokobunga {
     private static final Toko tokoBunga = new Toko("Toko Bunga Melati");
-    private static final TransaksiPenjualan transaksi = new TransaksiPenjualan(); // Association
+    private static final TransaksiPenjualan transaksi = new TransaksiPenjualan(); 
     private static final Scanner input = new Scanner(System.in);
 
     public static void isiDataAwal() {
@@ -202,12 +202,18 @@ public class Tokobunga {
         System.out.println("9. Tampilkan Semua Pelanggan (HashMap)");
         System.out.println("10.Info Komponen Toko (Composition)");
         System.out.println("11. Proses Transaksi Penjualan (Association)");
-        System.out.println("12. Keluar");
+        System.out.println("12. Simpan Data ke File (Serialization)");
+        System.out.println("13. Muat Data dari File (Deserialization)");
+        System.out.println("14. Baca Log Transaksi (File I/O Teks)");
+        System.out.println("15. Simpan & Keluar");
         System.out.println("========================================");
     }
 
     public static void main(String[] args) {
-        isiDataAwal();
+        if (!tokoBunga.muatDataDariFile()) {
+            System.out.println("-> [SYSTEM LOG] Memakai data awal bawaan program.");
+            isiDataAwal();
+        }
         tokoBunga.tampilkanInfoKomponen();
         int pilih = 0;
         do {
@@ -249,6 +255,17 @@ public class Tokobunga {
                         prosesTransaksi();
                         break;
                     case 12:
+                        tokoBunga.simpanDataKeFile();
+                        break;
+                    case 13:
+                        tokoBunga.muatDataDariFile();
+                        break;
+                    case 14:
+                        tokoBunga.bacaLogTransaksi();
+                        break;
+                    case 15:
+                        System.out.println("Menyimpan data sebelum keluar...");
+                        tokoBunga.simpanDataKeFile();
                         System.out.println("Terima kasih telah menggunakan Sistem Pengelolaan Toko Bunga.");
                         break;
                     default:
@@ -262,7 +279,7 @@ public class Tokobunga {
             } finally {
                 System.out.println("[FINALLY] Proses menu telah selesai dijalankan.");
             }
-        } while (pilih != 12);
+        } while (pilih != 15);
         input.close();
     }
 }

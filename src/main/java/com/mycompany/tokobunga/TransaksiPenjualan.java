@@ -4,11 +4,35 @@
  */
 package com.mycompany.tokobunga;
 
+import java.io.FileWriter;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 /**
  *
  * @author Lenovo
  */
 public class TransaksiPenjualan {
+    private void catatLog(DataPelanggan pelanggan, Produk produk, int jumlah, int total) {
+        FileWriter pipaTulis = null;
+        try {
+            pipaTulis = new FileWriter(Toko.FILE_LOG, true);
+            String waktu = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            String log = String.format("[%s] Pelanggan: %s | Produk: %s | Jumlah: %d | Total: Rp%,d%n",
+                    waktu, pelanggan.getNama(), produk.getNama(), jumlah, total);
+            pipaTulis.write(log);
+            System.out.println("-> [SYSTEM LOG] Transaksi dicatat ke file '" + Toko.FILE_LOG + "'.");
+        } catch (IOException e) {
+            System.out.println("Peringatan: Gagal menulis log transaksi ke file. " + e.getMessage());
+        } finally {
+            try {
+                if (pipaTulis != null) pipaTulis.close();
+            } catch (IOException e) {
+                System.out.println("Peringatan: Gagal menutup file log. " + e.getMessage());
+            }
+        }
+    }
+    
     public void prosesPesan(DataPelanggan pelanggan, Produk produk, int jumlah) throws DataTokoException {
         if (pelanggan == null || produk == null) {
             throw new DataTokoException("Data pelanggan dan produk tidak boleh kosong.");
@@ -36,6 +60,8 @@ public class TransaksiPenjualan {
 
         System.out.println("\nStatus transaksi : BERHASIL, pesanan " + pelanggan.getNama()
                 + " sedang diproses.");
+        
+        catatLog(pelanggan, produk, jumlah, total);
     }
 }
 

@@ -4,15 +4,25 @@
  */
 package com.mycompany.tokobunga;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Scanner;
 
 /**
  *
  * @author Lenovo
  */
 public class Toko {
+    public static final String FILE_DATA = "data_toko.dat";
+    public static final String FILE_LOG = "log_transaksi.txt";
+
     private String namaToko;
     private RuangRangkai ruangRangkai;
     private ArrayList<Produk> daftarProduk;
@@ -114,4 +124,70 @@ public class Toko {
         }
         System.out.println("\nTotal pelanggan: " + daftarPelanggan.size());
     }
+    
+    public void simpanDataKeFile() {
+        try {
+            FileOutputStream fileKeluar = new FileOutputStream(FILE_DATA);
+            ObjectOutputStream mesinPembeku = new ObjectOutputStream(fileKeluar);
+            
+            mesinPembeku.writeObject(this.daftarProduk);
+            mesinPembeku.writeObject(this.daftarPelanggan);
+
+            mesinPembeku.close();
+            System.out.println("-> [SYSTEM LOG] Data berhasil disimpan (Serialization) ke file '" + FILE_DATA + "'.");
+            System.out.println("   Produk tersimpan   : " + daftarProduk.size());
+            System.out.println("   Pelanggan tersimpan: " + daftarPelanggan.size());
+        } catch (IOException e) {
+            System.out.println("-> [SYSTEM ERROR] Gagal menyimpan data: " + e.getMessage());
+        }
+    }
+    
+    @SuppressWarnings("unchecked")
+    public boolean muatDataDariFile() {
+        File cekFile = new File(FILE_DATA);
+        if (!cekFile.exists()) {
+            System.out.println("-> [SYSTEM LOG] File '" + FILE_DATA + "' belum ada, tidak ada data yang dimuat.");
+            return false;
+        }
+        try {
+            FileInputStream fileMasuk = new FileInputStream(cekFile);
+            ObjectInputStream mesinPembangkit = new ObjectInputStream(fileMasuk);
+
+            this.daftarProduk = (ArrayList<Produk>) mesinPembangkit.readObject();
+            this.daftarPelanggan = (HashMap<String, DataPelanggan>) mesinPembangkit.readObject();
+
+            mesinPembangkit.close();
+            System.out.println("-> [SYSTEM LOG] Data berhasil dimuat (Deserialization) dari file '" + FILE_DATA + "'.");
+            System.out.println("   Produk dimuat   : " + daftarProduk.size());
+            System.out.println("   Pelanggan dimuat: " + daftarPelanggan.size());
+            return true;
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println("-> [SYSTEM ERROR] Gagal memuat data: " + e.getMessage());
+            return false;
+        }
+    }
+    
+    public void bacaLogTransaksi() {
+        System.out.println("\n=== RIWAYAT LOG TRANSAKSI (" + FILE_LOG + ") ===");
+        try {
+            File fileLog = new File(FILE_LOG);
+            if (!fileLog.exists()) {
+                System.out.println("Belum ada log transaksi toko.");
+                return;
+            }
+           
+            Scanner mesinBaca = new Scanner(fileLog);
+            int jumlahBaris = 0;
+            while (mesinBaca.hasNextLine()) {
+                System.out.println(mesinBaca.nextLine());
+                jumlahBaris++;
+            }
+            mesinBaca.close();
+            System.out.println("-> [SYSTEM LOG] Selesai membaca log. Jumlah catatan: " + jumlahBaris);
+        } catch (java.io.FileNotFoundException e) {
+            System.out.println("-> [SYSTEM ERROR] Gagal membuka file log: " + e.getMessage());
+        }
+    }
+        
 }
+        

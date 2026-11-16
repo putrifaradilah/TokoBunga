@@ -4,11 +4,14 @@
  */
 package com.mycompany.tokobunga;
 
+import java.io.Serializable;
 /**
  *
  * @author Lenovo
  */
-public class RuangRangkai {
+public class RuangRangkai implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String namaRuang;
     private int jumlahPerangkai;
     private String jamOperasional;
