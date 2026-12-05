@@ -9,6 +9,8 @@ package com.mycompany.tokobunga;
  * @author Lenovo
  */
 public class BungaPapan extends Produk implements DapatDikirim, DapatCustom {
+    private static final long serialVersionUID = -1738382300700095009L;
+
     private String ukuranPapan;
     private String ucapan;
 
@@ -55,6 +57,12 @@ public void prosesPesanan() {
     @Override
     public void prosesCustom() {
     System.out.println("Bunga papan dapat dikustom berdasarkan ukuran dan ucapan.");
+    }
+    
+    @Override
+    public String getInfoTeks() {
+        return String.format("[Bunga Papan] %s | Ukuran: %s | Ucapan: %s | Harga: Rp%,d",
+                getNama(), this.ukuranPapan, this.ucapan, hitungHarga());
     }
 }
 

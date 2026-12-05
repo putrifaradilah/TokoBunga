@@ -9,6 +9,8 @@ package com.mycompany.tokobunga;
  * @author Lenovo
  */
 public class BuketSnack extends Produk implements DapatDikirim {
+    private static final long serialVersionUID = -6798532020228854428L;
+    
     private int jumlahSnack;
     private String ukuran;
 
@@ -41,5 +43,10 @@ public class BuketSnack extends Produk implements DapatDikirim {
     @Override
     public void prosesPengiriman() {
         System.out.println("Buket snack dapat dikirim ke alamat pelanggan.");
+    }
+    @Override
+    public String getInfoTeks() {
+        return String.format("[Buket Snack] %s | Snack: %d | Ukuran: %s | Harga: Rp%,d",
+                getNama(), this.jumlahSnack, this.ukuran, hitungHarga());
     }
 }

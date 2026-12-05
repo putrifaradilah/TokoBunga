@@ -9,6 +9,8 @@ package com.mycompany.tokobunga;
  * @author Lenovo
  */
 public class BuketBunga extends Produk implements DapatDikirim, DapatCustom {
+    private static final long serialVersionUID = 4642688434166581647L;
+
     private String jenisBunga;
     private int jumlahBunga;
 
@@ -44,5 +46,11 @@ public class BuketBunga extends Produk implements DapatDikirim, DapatCustom {
     @Override
     public void prosesCustom() {
         System.out.println("Buket bunga dapat dikustom sesuai jenis dan jumlah bunga yang diinginkan.");
+    }
+    
+    @Override
+    public String getInfoTeks() {
+        return String.format("[Buket Bunga] %s | Bunga: %s | Jumlah: %d | Harga: Rp%,d",
+                getNama(), this.jenisBunga, this.jumlahBunga, hitungHarga());
     }
 }

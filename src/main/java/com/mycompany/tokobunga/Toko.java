@@ -188,6 +188,38 @@ public class Toko {
             System.out.println("-> [SYSTEM ERROR] Gagal membuka file log: " + e.getMessage());
         }
     }
+    
+    public String getSemuaProdukTeks() {
+        if (daftarProduk.isEmpty()) {
+            return "Belum ada produk yang tersimpan di toko.";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < daftarProduk.size(); i++) {
+            sb.append(i + 1).append(". ")
+              .append(daftarProduk.get(i).getInfoTeks())
+              .append("\n");
+        }
+        return sb.toString();
+    }
+
+    public String cariProdukLiveTeks(String kataKunci) {
+        if (kataKunci == null || kataKunci.trim().isEmpty()) {
+            return getSemuaProdukTeks();
+        }
+        StringBuilder sb = new StringBuilder();
+        int nomor = 1;
+        for (Produk p : daftarProduk) {
+            if (p.getNama().toLowerCase().contains(kataKunci.trim().toLowerCase())) {
+                sb.append(nomor++).append(". ")
+                  .append(p.getInfoTeks())
+                  .append("\n");
+            }
+        }
+        if (sb.length() == 0) {
+            return "Tidak ada produk yang cocok dengan kata kunci: \"" + kataKunci + "\"";
+        }
+        return sb.toString();
+    }
         
 }
         

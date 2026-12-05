@@ -31,5 +31,9 @@ public abstract class Produk implements Serializable {
         System.out.println("Harga dasar: Rp" + harga);
     }
     public abstract void prosesPesanan();
+    
+    public String getInfoTeks() {
+        return String.format("Nama: %s | Harga: Rp%,d", this.nama, hitungHarga());
+    }
 }
 
