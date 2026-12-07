@@ -8,6 +8,7 @@ package com.mycompany.tokobunga;
  *
  * @author Lenovo
  */
+
 public class Launcher {
     public static void main(String[] args) {
         Tokobunga.main(args);

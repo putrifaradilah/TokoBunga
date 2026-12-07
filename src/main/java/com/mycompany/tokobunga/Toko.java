@@ -220,6 +220,26 @@ public class Toko {
         }
         return sb.toString();
     }
+    
+    public ArrayList<Produk> getDaftarProduk() {
+        return daftarProduk;
+    }
+
+    public void hapusProduk(int index) throws DataTokoException {
+        if (index < 0 || index >= daftarProduk.size()) {
+            throw new DataTokoException("Indeks produk tidak valid.");
+        }
+        daftarProduk.remove(index);
+    }
+
+    public boolean isPelangganTerdaftar(String id) {
+        if (id == null) return false;
+        return daftarPelanggan.containsKey(id.trim().toUpperCase());
+    }
+
+    public ArrayList<DataPelanggan> getDaftarPelanggan() {
+        return new ArrayList<>(daftarPelanggan.values());
+    }
         
 }
         
