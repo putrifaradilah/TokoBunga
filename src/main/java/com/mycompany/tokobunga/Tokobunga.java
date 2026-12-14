@@ -1,10 +1,15 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- */
-
 package com.mycompany.tokobunga;
 
+import com.mycompany.tokobunga.controller.DashboardController;
+import com.mycompany.tokobunga.model.BuketBunga;
+import com.mycompany.tokobunga.model.BuketSnack;
+import com.mycompany.tokobunga.model.BungaPapan;
+import com.mycompany.tokobunga.model.DataPelanggan;
+import com.mycompany.tokobunga.model.DataTokoException;
+import com.mycompany.tokobunga.model.Toko;
+import com.mycompany.tokobunga.view.DialogHelper;
 import java.io.IOException;
+import java.net.URL;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
@@ -17,28 +22,46 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-/**
- *
- * @author Lenovo
- */
 
 public class Tokobunga extends Application {
+
+    private static final String PATH_DASHBOARD_FXML = "/com/mycompany/tokobunga/DashboardView.fxml";
+    private static final String GAYA_NETRAL = "-fx-font-size: 11px; -fx-text-fill: #666666;";
+    private static final String GAYA_ERROR = "-fx-font-size: 11px; -fx-text-fill: #dc2626;";
+    private static final String GAYA_FIELD_ERROR = "-fx-border-color: #dc2626; -fx-border-width: 1.5;";
+    private static final String USERNAME_PETUGAS = "admin";
+    private static final String PASSWORD_PETUGAS = "1234";
 
     private Toko tokoBunga;
     private Stage primaryStage;
     private Scene sceneLogin;
+    private Scene sceneDashboard;
+    private DashboardController dashboardController;
 
+    /**
+     * Menginisialisasi Model, memuat data tersimpan, dan menampilkan halaman login.
+     *
+     * @param stage jendela utama aplikasi JavaFX
+     */
     @Override
     public void start(Stage stage) {
         this.primaryStage = stage;
+        this.tokoBunga = new Toko("Toko Bunga Melati");
 
-        tokoBunga = new Toko("Toko Bunga Melati");
-        if (!tokoBunga.muatDataDariFile()) {
-            System.out.println("-> [SYSTEM LOG] Memakai data awal bawaan program.");
+        try {
+            tokoBunga.muatDataDariFile();
+            if (tokoBunga.getJumlahProduk() == 0 && tokoBunga.getJumlahPelanggan() == 0) {
+                isiDataAwal();
+            }
+        } catch (IOException | ClassNotFoundException e) {
+            DialogHelper.tampilkanAlert(AlertType.WARNING, "Peringatan Muat Data",
+                    "Gagal memuat data awal dari berkas, memakai data awal bawaan.", e.getMessage());
             isiDataAwal();
         }
 
@@ -46,38 +69,40 @@ public class Tokobunga extends Application {
 
         primaryStage.setTitle("Toko Bunga - Login Petugas");
         primaryStage.setScene(sceneLogin);
-        primaryStage.setResizable(false);
-        primaryStage.setMinWidth(420);
-        primaryStage.setMinHeight(320);
-        primaryStage.centerOnScreen();
+        aturUkuranLogin();
 
         primaryStage.setOnCloseRequest(event -> {
-            boolean keluar = DialogHelper.tampilkanKonfirmasi(
-                    "Konfirmasi Keluar",
-                    "Menutup Aplikasi Toko Bunga",
-                    "Data akan disimpan sebelum keluar. Apakah Anda yakin ingin menutup aplikasi?");
-            if (!keluar) {
+            boolean setuju = DialogHelper.tampilkanKonfirmasi("Konfirmasi Keluar",
+                    "Tutup Aplikasi Toko Bunga?",
+                    "Seluruh data akan disimpan otomatis ke data_toko.dat sebelum aplikasi ditutup.");
+            if (setuju) {
+                try {
+                    tokoBunga.simpanDataKeFile();
+                } catch (IOException e) {
+                    DialogHelper.tampilkanAlert(AlertType.ERROR, "Gagal Menyimpan",
+                            "Data gagal disimpan saat menutup aplikasi.", e.getMessage());
+                }
+            } else {
                 event.consume();
-                return;
             }
-            tokoBunga.simpanDataKeFile();
-            System.out.println("Aplikasi ditutup. Data otomatis tersimpan.");
         });
 
         primaryStage.show();
     }
 
     private void isiDataAwal() {
-        tokoBunga.tambahProduk(new BuketBunga("Buket Mawar", 50000, "Mawar Merah", 10));
-        tokoBunga.tambahProduk(new BuketSnack("Buket Cokelat", 40000, 8, "Besar"));
-        tokoBunga.tambahProduk(new BungaPapan("Happy Wedding", 150000, "Sedang", "Selamat Menempuh Hidup Baru"));
-        tokoBunga.tambahProduk(new BuketBunga("Buket Tulip", 70000, "Tulip Kuning", 6));
         try {
+            tokoBunga.tambahProduk(new BuketBunga("Buket Mawar", 50000, "Mawar Merah", 10));
+            tokoBunga.tambahProduk(new BuketSnack("Buket Cokelat", 40000, 8, "Besar"));
+            tokoBunga.tambahProduk(new BungaPapan("Happy Wedding", 150000, "Sedang", "Selamat Menempuh Hidup Baru"));
+            tokoBunga.tambahProduk(new BuketBunga("Buket Tulip", 70000, "Tulip Kuning", 6));
+
             tokoBunga.tambahPelanggan("PLG001", new DataPelanggan("Alya", "081234567801"));
             tokoBunga.tambahPelanggan("PLG002", new DataPelanggan("Nadia", "081234567802"));
             tokoBunga.tambahPelanggan("PLG003", new DataPelanggan("Rizky", "081234567803"));
         } catch (DataTokoException e) {
-            System.out.println("[CUSTOM EXCEPTION] " + e.getMessage());
+            DialogHelper.tampilkanAlert(AlertType.WARNING, "Peringatan Data Awal",
+                    "Sebagian data awal tidak ditambahkan.", e.getMessage());
         }
     }
 
@@ -97,23 +122,22 @@ public class Tokobunga extends Application {
         gridForm.setVgap(10);
         gridForm.setAlignment(Pos.CENTER);
 
-        Label lblUser = new Label("Username:");
         TextField tfUsername = new TextField();
         tfUsername.setPromptText("Masukkan username...");
         tfUsername.setPrefWidth(210);
 
-        Label lblPass = new Label("Password:");
         PasswordField pfPassword = new PasswordField();
         pfPassword.setPromptText("Masukkan password...");
         pfPassword.setPrefWidth(210);
 
-        gridForm.add(lblUser, 0, 0);
+        gridForm.add(new Label("Username:"), 0, 0);
         gridForm.add(tfUsername, 1, 0);
-        gridForm.add(lblPass, 0, 1);
+        gridForm.add(new Label("Password:"), 0, 1);
         gridForm.add(pfPassword, 1, 1);
 
         Label lblInfoLogin = new Label("Tips: Tekan Enter untuk masuk, atau ESC untuk reset form.");
-        lblInfoLogin.setStyle("-fx-font-size: 11px; -fx-text-fill: #666666;");
+        lblInfoLogin.setWrapText(true);
+        lblInfoLogin.setStyle(GAYA_NETRAL);
 
         Button btnLogin = new Button("Masuk");
         btnLogin.setStyle("-fx-background-color: #be185d; -fx-text-fill: white; -fx-font-weight: bold;");
@@ -127,24 +151,49 @@ public class Tokobunga extends Application {
         boxTombol.setAlignment(Pos.CENTER);
 
         rootLogin.getChildren().addAll(lblJudul, lblSubjudul, gridForm, boxTombol, lblInfoLogin);
-        Scene scene = new Scene(rootLogin, 420, 300);
+        Scene scene = new Scene(rootLogin, 460, 330);
 
         Runnable aksiLogin = () -> {
+            tfUsername.setStyle("");
+            pfPassword.setStyle("");
             String user = tfUsername.getText().trim();
             String pass = pfPassword.getText();
 
-            if (user.equalsIgnoreCase("admin") && pass.equals("1234")) {
+            if (user.isEmpty() || pass.isEmpty()) {
+                if (user.isEmpty()) tfUsername.setStyle(GAYA_FIELD_ERROR);
+                if (pass.isEmpty()) pfPassword.setStyle(GAYA_FIELD_ERROR);
+                lblInfoLogin.setText("Username dan password wajib diisi.");
+                lblInfoLogin.setStyle(GAYA_ERROR);
+                DialogHelper.tampilkanAlert(AlertType.WARNING, "Form Belum Lengkap",
+                        "Username dan password tidak boleh kosong.");
+                return;
+            }
+
+            if (!(user.equalsIgnoreCase(USERNAME_PETUGAS) && pass.equals(PASSWORD_PETUGAS))) {
+                tfUsername.setStyle(GAYA_FIELD_ERROR);
+                pfPassword.setStyle(GAYA_FIELD_ERROR);
+                pfPassword.clear();
+                lblInfoLogin.setText("Login gagal! Gunakan username 'admin' dan password '1234'.");
+                lblInfoLogin.setStyle(GAYA_ERROR);
+                DialogHelper.tampilkanAlert(AlertType.ERROR, "Login Gagal",
+                        "Username atau password salah.");
+                return;
+            }
+
+            if (muatDashboard(user)) {
+                primaryStage.setTitle("Toko Bunga - Dashboard Utama");
+                primaryStage.setScene(sceneDashboard);
+                primaryStage.setResizable(true);
+                primaryStage.setMinWidth(900);
+                primaryStage.setMinHeight(600);
+                primaryStage.setWidth(1000);
+                primaryStage.setHeight(700);
+                primaryStage.centerOnScreen();
+
                 tfUsername.clear();
                 pfPassword.clear();
                 lblInfoLogin.setText("Tips: Tekan Enter untuk masuk, atau ESC untuk reset form.");
-                lblInfoLogin.setStyle("-fx-font-size: 11px; -fx-text-fill: #666666;");
-
-                tampilkanDashboardFXML(primaryStage, tokoBunga);
-            } else {
-                lblInfoLogin.setText("Login gagal! Gunakan username 'admin' dan password '1234'.");
-                lblInfoLogin.setStyle("-fx-font-size: 11px; -fx-text-fill: #dc2626;");
-                DialogHelper.tampilkanAlert(AlertType.WARNING, "Login Gagal",
-                        "Username atau password salah. Gunakan admin / 1234.");
+                lblInfoLogin.setStyle(GAYA_NETRAL);
             }
         };
 
@@ -153,8 +202,10 @@ public class Tokobunga extends Application {
         btnReset.setOnAction(event -> {
             tfUsername.clear();
             pfPassword.clear();
+            tfUsername.setStyle("");
+            pfPassword.setStyle("");
             lblInfoLogin.setText("Form login telah dibersihkan.");
-            lblInfoLogin.setStyle("-fx-font-size: 11px; -fx-text-fill: #666666;");
+            lblInfoLogin.setStyle(GAYA_NETRAL);
         });
 
         btnLogin.setOnMouseEntered(event ->
@@ -166,7 +217,9 @@ public class Tokobunga extends Application {
             if (event.getCode() == KeyCode.ESCAPE) {
                 tfUsername.clear();
                 pfPassword.clear();
-                lblInfoLogin.setText("Shortcut [ESC] ditekan: Form direset.");
+                tfUsername.setStyle("");
+                pfPassword.setStyle("");
+                lblInfoLogin.setText("Shortcut [ESC] ditekan: form direset.");
                 lblInfoLogin.setStyle("-fx-font-size: 11px; -fx-text-fill: #0284c7;");
             }
         });
@@ -174,34 +227,51 @@ public class Tokobunga extends Application {
         return scene;
     }
 
-    private void tampilkanDashboardFXML(Stage stage, Toko toko) {
+    private boolean muatDashboard(String namaPetugas) {
         try {
-            java.net.URL fxmlUrl = getClass().getResource("/com/mycompany/tokobunga/DashboardView.fxml");
-            if (fxmlUrl == null) {
-                throw new IOException("File /com/mycompany/tokobunga/DashboardView.fxml tidak ditemukan di resources.");
+            if (sceneDashboard == null) {
+                URL lokasiFxml = getClass().getResource(PATH_DASHBOARD_FXML);
+                if (lokasiFxml == null) {
+                    throw new IOException("File " + PATH_DASHBOARD_FXML + " tidak ditemukan.");
+                }
+                FXMLLoader loader = new FXMLLoader(lokasiFxml);
+                Parent root = loader.load();
+                dashboardController = loader.getController();
+                sceneDashboard = new Scene(root, 1000, 700);
+                sceneDashboard.getAccelerators().put(
+                        new KeyCodeCombination(KeyCode.S, KeyCombination.CONTROL_DOWN),
+                        dashboardController::handleSimpanData
+                );
             }
-
-            FXMLLoader loader = new FXMLLoader(fxmlUrl);
-            Parent root = loader.load();
-
-            DashboardController controller = loader.getController();
-            controller.initData(toko);
-
-            Scene scene = new Scene(root, 980, 660);
-            stage.setTitle("Sistem Manajemen Toko Bunga - Modul 14");
-            stage.setResizable(true);
-            stage.setMinWidth(820);
-            stage.setMinHeight(540);
-            stage.setScene(scene);
-            stage.centerOnScreen();
-            stage.show();
-        } catch (Exception e) {
-            DialogHelper.tampilkanAlert(AlertType.ERROR, "Gagal Memuat FXML",
-                    "Tidak dapat memuat DashboardView.fxml: " + e.getMessage());
-            e.printStackTrace();
+            dashboardController.initData(tokoBunga, namaPetugas, this::kembaliKeLogin);
+            return true;
+        } catch (IOException e) {
+            DialogHelper.tampilkanAlert(AlertType.ERROR, "Gagal Memuat Tampilan",
+                    "Tampilan Dashboard (FXML) tidak dapat dimuat", e.getMessage());
+        } catch (RuntimeException e) {
+            DialogHelper.tampilkanAlert(AlertType.ERROR, "Kesalahan Sistem",
+                    "Terjadi kesalahan saat menyiapkan Dashboard", String.valueOf(e.getMessage()));
         }
+        return false;
     }
+
+    private void kembaliKeLogin() {
+        primaryStage.setTitle("Toko Bunga - Login Petugas");
+        primaryStage.setScene(sceneLogin);
+        aturUkuranLogin();
+    }
+
+    private void aturUkuranLogin() {
+        primaryStage.setResizable(false);
+        primaryStage.setMinWidth(0);
+        primaryStage.setMinHeight(0);
+        primaryStage.setWidth(460);
+        primaryStage.setHeight(360);
+        primaryStage.centerOnScreen();
+    }
+
+   
     public static void main(String[] args) {
-       launch(args);
+        launch(args);
     }
 }
